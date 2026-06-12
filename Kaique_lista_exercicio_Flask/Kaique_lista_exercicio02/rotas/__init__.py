@@ -1,0 +1,1 @@
+from rotas.rotas import rotas_bp

@@ -1,0 +1,233 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <h1 class="h3 mb-1">{{ title | default('Painel de rotas') }}</h1>
+        <p class="text-muted mb-0">Teste cada endpoint abaixo. A resposta aparece no painel de resultado.</p>
+    </div>
+</div>
+
+<div id="apiResult" class="alert alert-secondary d-none mb-4" role="status">
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="text-muted small">Última resposta</span>
+        <span id="apiStatus" class="badge bg-secondary method-badge">—</span>
+    </div>
+    <pre id="apiBody" class="mb-0 bg-white rounded border p-2"></pre>
+</div>
+
+<div class="row g-3">
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card route-card get shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h6 mb-0">/message</h2>
+                    <span class="badge bg-info method-badge">GET</span>
+                </div>
+                <p class="small text-muted">Mensagem fixa de cadastro salvo.</p>
+                <button type="button" class="btn btn-sm btn-outline-primary w-100" data-get="/message">
+                    <i class="bi bi-play-fill"></i> Testar
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card route-card get shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h6 mb-0">/message/&lt;status&gt;</h2>
+                    <span class="badge bg-info method-badge">GET</span>
+                </div>
+                <p class="small text-muted">Mensagem conforme código HTTP.</p>
+                <select id="msgStatus" class="form-select form-select-sm mb-2">
+                    <option value="200">200 — Sucesso geral</option>
+                    <option value="201">201 — Criado</option>
+                    <option value="400">400 — Bad Request</option>
+                    <option value="401">401 — Unauthorized</option>
+                    <option value="404">404 — Not Found</option>
+                    <option value="500">500 — Server Error</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-outline-primary w-100" id="btnMsgStatus">
+                    <i class="bi bi-play-fill"></i> Testar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card route-card get shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h6 mb-0">/convert/celsius/&lt;temp&gt;</h2>
+                    <span class="badge bg-info method-badge">GET</span>
+                </div>
+                <p class="small text-muted">Converte Celsius para Fahrenheit.</p>
+                <div class="input-group input-group-sm mb-2">
+                    <input type="number" id="celsius" class="form-control" value="25" step="0.1">
+                    <span class="input-group-text">°C</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary w-100" id="btnConvert">
+                    <i class="bi bi-thermometer-half"></i> Converter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card route-card get shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h6 mb-0">/search</h2>
+                    <span class="badge bg-info method-badge">GET</span>
+                </div>
+                <p class="small text-muted">Busca via querystring <code>q</code>.</p>
+                <input type="text" id="searchQ" class="form-control form-control-sm mb-2" placeholder="Termo de busca">
+                <button type="button" class="btn btn-sm btn-outline-primary w-100" id="btnSearch">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card route-card get shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h6 mb-0">/products</h2>
+                    <span class="badge bg-info method-badge">GET</span>
+                </div>
+                <p class="small text-muted">Lista JSON de produtos em estoque.</p>
+                <button type="button" class="btn btn-sm btn-outline-primary w-100" data-get="/products">
+                    <i class="bi bi-box-seam"></i> Listar produtos
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card route-card get shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h6 mb-0">/admin/dashboard</h2>
+                    <span class="badge bg-info method-badge">GET</span>
+                </div>
+                <p class="small text-muted">Header <code>X-Api-Key</code> (secret123).</p>
+                <input type="text" id="apiKey" class="form-control form-control-sm mb-2" value="secret123">
+                <button type="button" class="btn btn-sm btn-outline-primary w-100" id="btnAdmin">
+                    <i class="bi bi-shield-lock"></i> Acessar painel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card route-card post shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h6 mb-0">/auth/login</h2>
+                    <span class="badge bg-success method-badge">POST</span>
+                </div>
+                <form class="api-form" action="/auth/login" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small mb-0">Usuário</label>
+                        <input type="text" name="usuario" class="form-control form-control-sm" value="genivaldo">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small mb-0">Senha</label>
+                        <input type="password" name="senha" class="form-control form-control-sm" value="jerusa">
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-success w-100">Entrar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card route-card post shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h6 mb-0">/cliente</h2>
+                    <span class="badge bg-success method-badge">POST</span>
+                </div>
+                <form class="api-form" action="/cliente" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small mb-0">Nome</label>
+                        <input type="text" name="nome" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small mb-0">CPF</label>
+                        <input type="text" name="cpf" class="form-control form-control-sm" placeholder="529.982.247-25" required>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-success w-100">Validar CPF</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card route-card post shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h6 mb-0">/api/register</h2>
+                    <span class="badge bg-success method-badge">POST</span>
+                </div>
+                <form class="api-form" action="/api/register" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small mb-0">Nome</label>
+                        <input type="text" name="nome" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small mb-0">Idade</label>
+                        <input type="number" name="idade" class="form-control form-control-sm" min="1" required>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-success w-100">Registrar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascript %}
+<script>
+    document.querySelectorAll('[data-get]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            apiGet(btn.getAttribute('data-get'));
+        });
+    });
+
+    document.getElementById('btnMsgStatus').addEventListener('click', function () {
+        var s = document.getElementById('msgStatus').value;
+        apiGet('/message/' + s);
+    });
+
+    document.getElementById('btnConvert').addEventListener('click', function () {
+        var t = document.getElementById('celsius').value;
+        apiGet('/convert/celsius/' + t);
+    });
+
+    document.getElementById('btnSearch').addEventListener('click', function () {
+        var q = document.getElementById('searchQ').value;
+        apiGet('/search?q=' + encodeURIComponent(q));
+    });
+
+    document.getElementById('btnAdmin').addEventListener('click', function () {
+        var key = document.getElementById('apiKey').value;
+        fetch('/admin/dashboard', { headers: { 'X-Api-Key': key } })
+            .then(function (r) { return r.text().then(function (t) { showResult(r.status, t); }); });
+    });
+
+    document.querySelectorAll('.api-form').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var btn = form.querySelector('[type=submit]');
+            btn.disabled = true;
+            apiPost(form.action, new FormData(form), {})
+                .finally(function () { btn.disabled = false; });
+        });
+    });
+</script>
+{% endblock %}
